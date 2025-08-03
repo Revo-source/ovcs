@@ -1,4 +1,4 @@
-#include <Controller.h>
+#include <EngineController.h>
 #include <ExpansionBoard.h>
 #include <MainBoard.h>
 #include <Arduino.h>
@@ -13,7 +13,7 @@ ExpansionBoard expansionBoard2  = ExpansionBoard(EXPANSION_BOARD_ADDRESS_2);
 Crc            configurationCrc = Crc();
 SerialTransfer serialTransfer   = SerialTransfer();
 
-Controller controller = Controller(
+EngineController controller = EngineController(
   &mainBoard,
   &expansionBoard1,
   &expansionBoard2,

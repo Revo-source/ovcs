@@ -1,17 +1,15 @@
-defmodule VmsCore.Vehicles.OVCS1 do
+defmodule VmsCore.Vehicles.GasolineVehicle do
   @moduledoc """
-    Implements the OVCS1 specific logic (when is the vehicle ready, ...)
+    Implements the GasolineVehicle specific logic (when is the vehicle ready, ...)
   """
   use GenServer
   require Logger
   alias VmsCore.{Bus, Status}
   alias VmsCore.Components.{
     Bosch.IBoosterGen2,
-    Nissan.LeafAZE0.Inverter,
-    OVCS.HighVoltageContactors,
     Volkswagen.Polo9N.IgnitionLock,
   }
-  alias VmsCore.Vehicles.OVCS1.{FrontController, ControlsController, RearController}
+  alias VmsCore.Vehicles.GasolineVehicle.{FrontController, ControlsController, RearController}
 
   @loop_period 10
 
@@ -29,8 +27,6 @@ defmodule VmsCore.Vehicles.OVCS1 do
       ready_to_drive: false,
       contact: :off,
       ignition_started: false,
-      high_voltage_contactors_ready_to_drive: false,
-      inverter_ready_to_drive: false,
       braking_system_ready_to_drive: false,
       front_controller_status: nil,
       front_controller_is_alive: false,
@@ -57,12 +53,6 @@ defmodule VmsCore.Vehicles.OVCS1 do
 
   def handle_info(%Bus.Message{name: :contact, value: contact, source: IgnitionLock}, state) do
     {:noreply, %{state | contact: contact}}
-  end
-  def handle_info(%Bus.Message{name: :ready_to_drive, value: ready_to_drive, source: HighVoltageContactors}, state) do
-    {:noreply, %{state | high_voltage_contactors_ready_to_drive: ready_to_drive}}
-  end
-  def handle_info(%Bus.Message{name: :ready_to_drive, value: ready_to_drive, source: Inverter}, state) do
-    {:noreply, %{state | inverter_ready_to_drive: ready_to_drive}}
   end
   def handle_info(%Bus.Message{name: :ready_to_drive, value: ready_to_drive, source: IBoosterGen2}, state) do
     {:noreply, %{state | braking_system_ready_to_drive: ready_to_drive}}
@@ -110,8 +100,6 @@ defmodule VmsCore.Vehicles.OVCS1 do
   defp compute_ready_to_drive(state) do
     ready_to_drive = state.vms_status == "OK" &&
       state.ignition_started &&
-      state.high_voltage_contactors_ready_to_drive &&
-      state.inverter_ready_to_drive &&
       state.braking_system_ready_to_drive
     %{state | ready_to_drive: ready_to_drive}
   end
